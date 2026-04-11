@@ -19,7 +19,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="church"
+        name="index"
         options={{
           title: 'Igreja',
           tabBarIcon: ({ color, size }) => (
@@ -28,7 +28,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="index"
+        name="agenda"
         options={{
           title: 'Agenda',
           tabBarIcon: ({ color, size }) => (
