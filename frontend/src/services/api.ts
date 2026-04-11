@@ -104,6 +104,7 @@ export const authService = {
   login: (data: { email: string; password: string }) => api.post<AuthResponse>('/auth/login', data),
   logout: () => api.post('/auth/logout'),
   getMe: () => api.get<User>('/auth/me'),
+  deleteAccount: () => api.delete('/auth/delete-account'),
 };
 
 // Users

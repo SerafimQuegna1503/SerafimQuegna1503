@@ -239,6 +239,12 @@ async def delete_user(user_id: str, admin: User = Depends(require_admin)):
         raise HTTPException(status_code=404, detail="Utilizador não encontrado")
     return {"message": "Utilizador eliminado"}
 
+@api_router.delete("/auth/delete-account")
+async def delete_own_account(user: User = Depends(require_auth)):
+    await db.users.delete_one({"id": user.id})
+    await db.sessions.delete_many({"user_id": user.id})
+    return {"message": "Conta eliminada com sucesso"}
+
 # ============== EVENTOS ==============
 
 @api_router.get("/events", response_model=List[Event])

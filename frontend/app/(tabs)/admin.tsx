@@ -9,7 +9,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { userService, seedData, User } from '../../src/services/api';
 
 export default function AdminScreen() {
-  const { logout, user: currentUser } = useAuth();
+  const { logout, user: currentUser, deleteAccount } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -92,6 +92,21 @@ export default function AdminScreen() {
     ]);
   };
 
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Eliminar Conta',
+      'Tem a certeza que deseja eliminar a sua conta? Todos os seus dados serão permanentemente removidos. Esta ação não pode ser revertida.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar Conta',
+          style: 'destructive',
+          onPress: deleteAccount,
+        },
+      ]
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
@@ -157,6 +172,24 @@ export default function AdminScreen() {
               )}
             </View>
           ))}
+
+          <View style={styles.divider} />
+
+          <Text style={styles.sectionTitle}>Conta e Privacidade</Text>
+          
+          <TouchableOpacity style={styles.dangerButton} onPress={handleLogout}>
+            <Ionicons name="log-out-outline" size={20} color="#FFF" />
+            <Text style={styles.dangerButtonText}>Terminar Sessão</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.dangerButton, { backgroundColor: '#EF4444' }]} onPress={handleDeleteAccount}>
+            <Ionicons name="trash-outline" size={20} color="#FFF" />
+            <Text style={styles.dangerButtonText}>Eliminar Minha Conta</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.rgpdText}>
+            Ao eliminar a conta, todos os seus dados pessoais serão permanentemente removidos conforme o RGPD.
+          </Text>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -184,4 +217,17 @@ const styles = StyleSheet.create({
   adminBadgeText: { color: '#B91C1C', fontSize: 11, fontWeight: '600' },
   userActions: { flexDirection: 'row', gap: 8 },
   actionBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  divider: { height: 1, backgroundColor: '#374151', marginVertical: 24 },
+  dangerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#B91C1C',
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginBottom: 12,
+    gap: 8,
+  },
+  dangerButtonText: { color: '#FFF', fontSize: 15, fontWeight: '600' },
+  rgpdText: { color: '#6B7280', fontSize: 12, textAlign: 'center', marginTop: 8, lineHeight: 18 },
 });

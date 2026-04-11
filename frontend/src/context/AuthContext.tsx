@@ -11,6 +11,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -79,6 +80,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setUser(null);
   };
 
+  const deleteAccount = async () => {
+    try { await authService.deleteAccount(); } catch (error) {}
+    await AsyncStorage.removeItem('auth_token');
+    setToken(null);
+    setUser(null);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -89,6 +97,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         login,
         register,
         logout,
+        deleteAccount,
       }}
     >
       {children}
