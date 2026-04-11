@@ -19,20 +19,20 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
+        name="church"
+        options={{
+          title: 'Igreja',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
           title: 'Agenda',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="calendar" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="superigreja"
-        options={{
-          title: 'Super Igreja',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="star" size={size} color={color} />
           ),
         }}
       />
@@ -55,20 +55,20 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="superigreja"
+        options={{
+          title: 'Super Igreja',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="star" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="platform"
         options={{
           title: 'Plataforma',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="play-circle" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="church"
-        options={{
-          title: 'Igreja',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
           ),
         }}
       />
