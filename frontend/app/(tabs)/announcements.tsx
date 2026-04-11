@@ -7,11 +7,6 @@ import {
   TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
-  Modal,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,12 +18,6 @@ export default function AnnouncementsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showImportant, setShowImportant] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [newAnnouncement, setNewAnnouncement] = useState({
-    title: '',
-    content: '',
-    is_important: false,
-  });
 
   const fetchAnnouncements = useCallback(async () => {
     try {
@@ -54,33 +43,11 @@ export default function AnnouncementsScreen() {
     fetchAnnouncements();
   }, [fetchAnnouncements]);
 
-  const handleCreateAnnouncement = async () => {
-    if (!newAnnouncement.title || !newAnnouncement.content) {
-      Alert.alert('Erro', 'Por favor, preencha todos os campos.');
-      return;
-    }
-    try {
-      await announcementService.create(newAnnouncement);
-      setModalVisible(false);
-      setNewAnnouncement({ title: '', content: '', is_important: false });
-      fetchAnnouncements();
-      Alert.alert('Sucesso', 'Comunicado criado com sucesso!');
-    } catch (error) {
-      console.error('Error creating announcement:', error);
-      Alert.alert('Erro', 'Não foi possível criar o comunicado.');
-    }
-  };
-
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Comunicados</Text>
-          <Text style={styles.subtitle}>Avisos e notícias da igreja</Text>
-        </View>
-        <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}>
-          <Ionicons name="add" size={24} color="#FFF" />
-        </TouchableOpacity>
+        <Text style={styles.title}>Comunicados</Text>
+        <Text style={styles.subtitle}>Avisos e notícias da igreja</Text>
       </View>
 
       <View style={styles.filterContainer}>
@@ -132,7 +99,6 @@ export default function AnnouncementsScreen() {
             <View style={styles.emptyContainer}>
               <Ionicons name="megaphone-outline" size={64} color="#4B5563" />
               <Text style={styles.emptyText}>Nenhum comunicado</Text>
-              <Text style={styles.emptySubtext}>Toque no botão + para adicionar</Text>
             </View>
           ) : (
             announcements.map((announcement) => (
@@ -141,71 +107,6 @@ export default function AnnouncementsScreen() {
           )}
         </ScrollView>
       )}
-
-      <Modal
-        visible={modalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Novo Comunicado</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#9CA3AF" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.inputLabel}>Título</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Título do comunicado"
-                placeholderTextColor="#6B7280"
-                value={newAnnouncement.title}
-                onChangeText={(text) => setNewAnnouncement({ ...newAnnouncement, title: text })}
-              />
-
-              <Text style={styles.inputLabel}>Conteúdo</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="Escreva o comunicado..."
-                placeholderTextColor="#6B7280"
-                multiline
-                numberOfLines={5}
-                value={newAnnouncement.content}
-                onChangeText={(text) => setNewAnnouncement({ ...newAnnouncement, content: text })}
-              />
-
-              <TouchableOpacity
-                style={styles.importantToggle}
-                onPress={() => setNewAnnouncement({
-                  ...newAnnouncement,
-                  is_important: !newAnnouncement.is_important,
-                })}
-              >
-                <View style={[
-                  styles.checkbox,
-                  newAnnouncement.is_important && styles.checkboxActive,
-                ]}>
-                  {newAnnouncement.is_important && (
-                    <Ionicons name="checkmark" size={16} color="#FFF" />
-                  )}
-                </View>
-                <Text style={styles.importantLabel}>Marcar como importante</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.submitButton} onPress={handleCreateAnnouncement}>
-                <Text style={styles.submitButtonText}>Publicar Comunicado</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -216,9 +117,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#111827',
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
@@ -231,14 +129,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#9CA3AF',
     marginTop: 2,
-  },
-  addButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#8B5CF6',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   filterContainer: {
     flexDirection: 'row',
@@ -290,90 +180,5 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '500',
     marginTop: 16,
-  },
-  emptySubtext: {
-    color: '#6B7280',
-    fontSize: 14,
-    marginTop: 4,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: '#1F2937',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-    paddingBottom: 40,
-    maxHeight: '85%',
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#374151',
-    marginBottom: 16,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFF',
-  },
-  inputLabel: {
-    color: '#D1D5DB',
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 8,
-    marginTop: 12,
-  },
-  input: {
-    backgroundColor: '#374151',
-    borderRadius: 12,
-    padding: 14,
-    color: '#FFF',
-    fontSize: 16,
-  },
-  textArea: {
-    minHeight: 120,
-    textAlignVertical: 'top',
-  },
-  importantToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: '#6B7280',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  checkboxActive: {
-    backgroundColor: '#EF4444',
-    borderColor: '#EF4444',
-  },
-  importantLabel: {
-    color: '#D1D5DB',
-    fontSize: 15,
-  },
-  submitButton: {
-    backgroundColor: '#8B5CF6',
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: 24,
-  },
-  submitButtonText: {
-    color: '#FFF',
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

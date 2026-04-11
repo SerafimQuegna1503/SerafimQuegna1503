@@ -1,17 +1,35 @@
 import axios from 'axios';
-import Constants from 'expo-constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8001';
 
 const api = axios.create({
   baseURL: `${API_URL}/api`,
   timeout: 10000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
+});
+
+api.interceptors.request.use(async (config) => {
+  const token = await AsyncStorage.getItem('auth_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 // Types
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  is_admin: boolean;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
+
 export interface Event {
   id: string;
   title: string;
@@ -69,36 +87,69 @@ export interface ChurchInfo {
   updated_at: string;
 }
 
-// API Functions
+export interface ChildActivity {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  time: string;
+  location: string;
+  activity_type: string;
+  created_at: string;
+}
+
+// Auth
+export const authService = {
+  register: (data: { email: string; password: string; name: string }) => api.post<AuthResponse>('/auth/register', data),
+  login: (data: { email: string; password: string }) => api.post<AuthResponse>('/auth/login', data),
+  logout: () => api.post('/auth/logout'),
+  getMe: () => api.get<User>('/auth/me'),
+};
+
+// Users
+export const userService = {
+  getAll: () => api.get<User[]>('/users'),
+  makeAdmin: (id: string) => api.put(`/users/${id}/make-admin`),
+  removeAdmin: (id: string) => api.put(`/users/${id}/remove-admin`),
+  delete: (id: string) => api.delete(`/users/${id}`),
+};
+
+// Content
 export const eventService = {
   getAll: () => api.get<Event[]>('/events'),
   getByType: (type: string) => api.get<Event[]>(`/events/${type}`),
-  create: (event: Omit<Event, 'id' | 'created_at'>) => api.post<Event>('/events', event),
+  create: (data: any) => api.post<Event>('/events', data),
   delete: (id: string) => api.delete(`/events/${id}`),
 };
 
 export const announcementService = {
   getAll: () => api.get<Announcement[]>('/announcements'),
   getImportant: () => api.get<Announcement[]>('/announcements/important'),
-  create: (announcement: Omit<Announcement, 'id' | 'created_at'>) => api.post<Announcement>('/announcements', announcement),
+  create: (data: any) => api.post<Announcement>('/announcements', data),
   delete: (id: string) => api.delete(`/announcements/${id}`),
 };
 
 export const youthGroupService = {
   getAll: () => api.get<YouthGroup[]>('/youth-groups'),
-  create: (group: Omit<YouthGroup, 'id' | 'created_at'>) => api.post<YouthGroup>('/youth-groups', group),
+  create: (data: any) => api.post<YouthGroup>('/youth-groups', data),
   delete: (id: string) => api.delete(`/youth-groups/${id}`),
+};
+
+export const childActivityService = {
+  getAll: () => api.get<ChildActivity[]>('/children-activities'),
+  create: (data: any) => api.post<ChildActivity>('/children-activities', data),
+  delete: (id: string) => api.delete(`/children-activities/${id}`),
 };
 
 export const mediaService = {
   getAll: () => api.get<MediaContent[]>('/media'),
-  create: (media: Omit<MediaContent, 'id' | 'created_at'>) => api.post<MediaContent>('/media', media),
+  create: (data: any) => api.post<MediaContent>('/media', data),
   delete: (id: string) => api.delete(`/media/${id}`),
 };
 
 export const churchService = {
   getInfo: () => api.get<ChurchInfo>('/church-info'),
-  updateInfo: (info: Omit<ChurchInfo, 'id' | 'updated_at'>) => api.put<ChurchInfo>('/church-info', info),
+  updateInfo: (data: any) => api.put<ChurchInfo>('/church-info', data),
 };
 
 export const seedData = () => api.post('/seed');

@@ -8,11 +8,6 @@ import {
   RefreshControl,
   ActivityIndicator,
   Linking,
-  Modal,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,13 +19,6 @@ export default function PlatformScreen() {
   const [churchInfo, setChurchInfo] = useState<ChurchInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [newMedia, setNewMedia] = useState({
-    title: '',
-    description: '',
-    media_type: 'video',
-    url: '',
-  });
 
   const fetchData = useCallback(async () => {
     try {
@@ -57,23 +45,6 @@ export default function PlatformScreen() {
     fetchData();
   }, [fetchData]);
 
-  const handleCreateMedia = async () => {
-    if (!newMedia.title || !newMedia.url) {
-      Alert.alert('Erro', 'Por favor, preencha o título e URL.');
-      return;
-    }
-    try {
-      await mediaService.create(newMedia);
-      setModalVisible(false);
-      setNewMedia({ title: '', description: '', media_type: 'video', url: '' });
-      fetchData();
-      Alert.alert('Sucesso', 'Conteúdo adicionado com sucesso!');
-    } catch (error) {
-      console.error('Error creating media:', error);
-      Alert.alert('Erro', 'Não foi possível adicionar o conteúdo.');
-    }
-  };
-
   const handleSocial = (platform: string) => {
     let url = '';
     switch (platform) {
@@ -99,13 +70,8 @@ export default function PlatformScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Plataforma</Text>
-          <Text style={styles.subtitle}>Conteúdos e redes sociais</Text>
-        </View>
-        <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}>
-          <Ionicons name="add" size={24} color="#FFF" />
-        </TouchableOpacity>
+        <Text style={styles.title}>Plataforma</Text>
+        <Text style={styles.subtitle}>Conteúdos e redes sociais</Text>
       </View>
 
       {loading ? (
@@ -197,92 +163,6 @@ export default function PlatformScreen() {
           </View>
         </ScrollView>
       )}
-
-      <Modal
-        visible={modalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Novo Conteúdo</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#9CA3AF" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.inputLabel}>Título *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Título do conteúdo"
-                placeholderTextColor="#6B7280"
-                value={newMedia.title}
-                onChangeText={(text) => setNewMedia({ ...newMedia, title: text })}
-              />
-
-              <Text style={styles.inputLabel}>Descrição</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="Descrição do conteúdo"
-                placeholderTextColor="#6B7280"
-                multiline
-                numberOfLines={3}
-                value={newMedia.description}
-                onChangeText={(text) => setNewMedia({ ...newMedia, description: text })}
-              />
-
-              <Text style={styles.inputLabel}>Tipo</Text>
-              <View style={styles.typeButtons}>
-                {['video', 'audio', 'link'].map((type) => (
-                  <TouchableOpacity
-                    key={type}
-                    style={[
-                      styles.typeButton,
-                      newMedia.media_type === type && styles.typeButtonActive,
-                    ]}
-                    onPress={() => setNewMedia({ ...newMedia, media_type: type })}
-                  >
-                    <Ionicons
-                      name={type === 'video' ? 'videocam' : type === 'audio' ? 'musical-notes' : 'link'}
-                      size={20}
-                      color={newMedia.media_type === type ? '#FFF' : '#9CA3AF'}
-                    />
-                    <Text
-                      style={[
-                        styles.typeButtonText,
-                        newMedia.media_type === type && styles.typeButtonTextActive,
-                      ]}
-                    >
-                      {type.charAt(0).toUpperCase() + type.slice(1)}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              <Text style={styles.inputLabel}>URL *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="https://..."
-                placeholderTextColor="#6B7280"
-                value={newMedia.url}
-                onChangeText={(text) => setNewMedia({ ...newMedia, url: text })}
-                autoCapitalize="none"
-                keyboardType="url"
-              />
-
-              <TouchableOpacity style={styles.submitButton} onPress={handleCreateMedia}>
-                <Text style={styles.submitButtonText}>Adicionar Conteúdo</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -293,9 +173,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#111827',
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
@@ -308,14 +185,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#9CA3AF',
     marginTop: 2,
-  },
-  addButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#8B5CF6',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   content: {
     flex: 1,
@@ -400,87 +269,5 @@ const styles = StyleSheet.create({
     color: '#D1D5DB',
     fontSize: 14,
     fontWeight: '500',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: '#1F2937',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-    paddingBottom: 40,
-    maxHeight: '85%',
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#374151',
-    marginBottom: 16,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFF',
-  },
-  inputLabel: {
-    color: '#D1D5DB',
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 8,
-    marginTop: 12,
-  },
-  input: {
-    backgroundColor: '#374151',
-    borderRadius: 12,
-    padding: 14,
-    color: '#FFF',
-    fontSize: 16,
-  },
-  textArea: {
-    minHeight: 80,
-    textAlignVertical: 'top',
-  },
-  typeButtons: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
-  },
-  typeButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: '#374151',
-    gap: 6,
-  },
-  typeButtonActive: {
-    backgroundColor: '#8B5CF6',
-  },
-  typeButtonText: {
-    color: '#9CA3AF',
-    fontWeight: '500',
-  },
-  typeButtonTextActive: {
-    color: '#FFF',
-  },
-  submitButton: {
-    backgroundColor: '#8B5CF6',
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: 24,
-  },
-  submitButtonText: {
-    color: '#FFF',
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

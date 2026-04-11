@@ -1,15 +1,18 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { View, StyleSheet, Platform } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
+import { useAuth } from '../../src/context/AuthContext';
 
 export default function TabsLayout() {
+  const { isAdmin } = useAuth();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: '#8B5CF6',
+        tabBarActiveTintColor: '#B91C1C',
         tabBarInactiveTintColor: '#6B7280',
         tabBarLabelStyle: styles.tabBarLabel,
         tabBarItemStyle: styles.tabBarItem,
@@ -25,11 +28,11 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="church"
+        name="superigreja"
         options={{
-          title: 'Igreja',
+          title: 'Super Igreja',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+            <Ionicons name="star" size={size} color={color} />
           ),
         }}
       />
@@ -61,12 +64,22 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="church"
+        options={{
+          title: 'Igreja',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="admin"
         options={{
           title: 'Admin',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings" size={size} color={color} />
+            <Ionicons name="shield" size={size} color={color} />
           ),
+          href: isAdmin ? '/admin' : null,
         }}
       />
     </Tabs>
@@ -78,7 +91,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1F2937',
     borderTopWidth: 0,
     height: Platform.OS === 'ios' ? 88 : 65,
-    paddingTop: 8,
+    paddingTop: 6,
     paddingBottom: Platform.OS === 'ios' ? 28 : 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
@@ -87,11 +100,11 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   tabBarLabel: {
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: '600',
     marginTop: 2,
   },
   tabBarItem: {
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
 });
