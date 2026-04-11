@@ -152,7 +152,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     session = await db.sessions.find_one({"token": token, "expires_at": {"$gt": datetime.utcnow()}})
     if not session:
         return None
-    user = await db.users.find_one({"id": session["user_id"]})
+    user = await db.users.find_one({"id": session["user_id"]}, {"_id": 0})
     if not user:
         return None
     return User(**user)
@@ -187,7 +187,7 @@ async def register(user_data: UserCreate):
 
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(credentials: UserLogin):
-    user = await db.users.find_one({"email": credentials.email, "password_hash": hash_password(credentials.password)})
+    user = await db.users.find_one({"email": credentials.email, "password_hash": hash_password(credentials.password)}, {"_id": 0})
     if not user:
         raise HTTPException(status_code=401, detail="Email ou senha incorretos")
     user_obj = User(**user)
@@ -210,7 +210,7 @@ async def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
 
 @api_router.get("/users", response_model=List[UserResponse])
 async def get_all_users(user: User = Depends(require_admin)):
-    users = await db.users.find().to_list(200)
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(200)
     return [UserResponse(id=u["id"], email=u["email"], name=u["name"], is_admin=u.get("is_admin", False)) for u in users]
 
 @api_router.put("/users/{user_id}/make-admin")
